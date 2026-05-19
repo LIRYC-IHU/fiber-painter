@@ -67,26 +67,54 @@ jobs:
       - name: Install npm deps
         run: npm ci
 
-      - name: Build & release with tauri-action
+      # Two near-identical steps so we can conditionally include the OS-signing
+      # env vars only when the repo opts in. Setting Apple/Windows vars to
+      # empty strings makes Tauri's bundler try to sign with an empty cert and
+      # crash; the only robust way around it is to omit the env keys entirely.
+      - name: Build & release (signed, macOS)
+        if: matrix.platform == 'macos-latest' && vars.SIGN_MACOS == 'true'
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-          # ---- macOS code-signing + notarization (optional) ----
-          # Provide these as repo secrets when you have a Developer ID:
-          # https://tauri.app/v1/guides/distribution/sign-macos
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Fiber Painter ${{ github.ref_name }}"
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
 
-          # ---- Windows code-signing (optional) ----
+      - name: Build & release (signed, Windows)
+        if: matrix.platform == 'windows-latest' && vars.SIGN_WINDOWS == 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Fiber Painter ${{ github.ref_name }}"
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
 
-          # ---- Tauri updater signing (optional, see README) ----
+      - name: Build & release (unsigned)
+        if: |
+          (matrix.platform == 'macos-latest' && vars.SIGN_MACOS != 'true') ||
+          (matrix.platform == 'windows-latest' && vars.SIGN_WINDOWS != 'true') ||
+          matrix.platform == 'ubuntu-22.04'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
