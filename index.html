@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fiber Painter</title>
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="panel">
+        <header>
+          <img src="/logo.png" alt="" class="logo" />
+          <h1>Fiber Painter</h1>
+        </header>
+
+        <section class="group">
+          <h2>Mesh</h2>
+          <button id="btn-open">Open mesh…</button>
+          <div id="mesh-info" class="info">no mesh</div>
+        </section>
+
+        <section class="group">
+          <h2>Paint</h2>
+          <div class="row">
+            <label><input type="radio" name="mode" value="paint" checked /> Paint</label>
+            <label><input type="radio" name="mode" value="orbit" /> Orbit</label>
+          </div>
+          <div class="hint">
+            Click a face, then click again to set the fiber direction.<br />
+            Right-click a face to clear its constraint.<br />
+            Two-finger drag to orbit · pinch (or ⌘+wheel) to zoom.
+          </div>
+          <button id="btn-clear">Clear all constraints</button>
+        </section>
+
+        <section class="group">
+          <h2>Interpolation</h2>
+          <div class="row">
+            <label>Iter <input id="iters" type="number" min="10" max="20000" value="2000" /></label>
+          </div>
+          <button id="btn-interpolate">Interpolate</button>
+          <button id="btn-reset-interp">Reset field</button>
+        </section>
+
+        <section class="group">
+          <h2>Display</h2>
+          <label><input type="checkbox" id="show-edges" /> Wireframe</label><br />
+          <label><input type="checkbox" id="show-field" checked /> Show fiber field</label><br />
+          <label>Line scale <input id="line-scale" type="range" min="0.2" max="3" step="0.05" value="1" /></label>
+        </section>
+
+        <section class="group">
+          <h2>Export</h2>
+          <button id="btn-export-vtk">Export VTK…</button>
+          <button id="btn-export-json">Export JSON…</button>
+        </section>
+
+        <section class="group">
+          <h2>About</h2>
+          <button id="btn-update">Check for updates…</button>
+        </section>
+
+        <footer id="status">Ready.</footer>
+      </aside>
+
+      <main id="canvas-wrap">
+        <canvas id="gl"></canvas>
+        <div id="overlay" class="info"></div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
