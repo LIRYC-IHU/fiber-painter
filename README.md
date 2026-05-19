@@ -8,6 +8,8 @@ A lightweight desktop tool to paint, interpolate, and export non-oriented fiber
 direction fields on triangular surface meshes. Built with **Rust + Tauri 2** for
 the native backend and **WebGL (Three.js)** for the viewer.
 
+Josselin Duchateau @ IHU Liryc 2026
+
 ---
 
 ## Features
@@ -150,84 +152,6 @@ cd src-tauri && cargo test --release
 Three integration tests load the example mesh in `assets/la_body.ply`,
 run the interpolation, and validate the exporters.
 
----
-
-## Releasing (CI)
-
-A GitHub Actions workflow (`.github/workflows/release.yml`) builds installers
-for macOS (universal), Windows, and Linux on every `v*` tag.
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-A *draft* GitHub Release is created with all artifacts attached — review then
-publish manually.
-
-### Code signing (optional, recommended for distribution)
-
-| Secret | Purpose |
-|---|---|
-| `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | macOS Developer ID signing + notarization |
-| `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | Windows Authenticode signing |
-
-Add these in **Settings → Secrets and variables → Actions**. The workflow
-references them automatically; if absent, builds still run, they just produce
-unsigned artifacts.
-
----
-
-## Auto-update
-
-The app embeds the Tauri updater plugin. To activate it for a release:
-
-### One-time setup
-
-1. **Generate a signing key pair** (the private key stays secret; the public key
-   is embedded in the app):
-
-   ```bash
-   npx tauri signer generate -w ~/.tauri/fiber-painter.key
-   ```
-
-   This prints a base64 public key.
-
-2. **Paste the public key** into `src-tauri/tauri.conf.json`:
-
-   ```json
-   "plugins": {
-     "updater": {
-       "endpoints": [
-         "https://github.com/<OWNER>/<REPO>/releases/latest/download/latest.json"
-       ],
-       "pubkey": "<PASTE_PUBLIC_KEY_HERE>"
-     }
-   }
-   ```
-
-3. **Enable updater artifacts** in the same file:
-
-   ```json
-   "bundle": { ..., "createUpdaterArtifacts": true }
-   ```
-
-4. **Replace `<OWNER>/<REPO>`** in the endpoint with your GitHub repo path.
-
-5. **Set CI secrets**:
-   - `TAURI_SIGNING_PRIVATE_KEY` — the contents of `~/.tauri/fiber-painter.key`.
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — the passphrase you chose.
-
-### Per-release
-
-`tauri-action` will generate a `latest.json` manifest alongside the installers.
-Upload it to the release (the action does this automatically when secrets are
-set). On next launch, users who click **Check for updates…** will fetch
-`latest.json`, download the signed update, verify it with the embedded public
-key, install it, and relaunch.
-
----
-
 ## Architecture
 
 ```
@@ -262,4 +186,4 @@ fiber direction.
 
 ## License
 
-TBD.
+Apache 2.0
