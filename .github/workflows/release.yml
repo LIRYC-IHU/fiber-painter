@@ -20,7 +20,11 @@ jobs:
           - platform: macos-latest
             target: universal-apple-darwin
             rust-targets: x86_64-apple-darwin,aarch64-apple-darwin
-            args: --target universal-apple-darwin
+            # --bundles app skips DMG creation. bundle_dmg.sh needs AppleScript
+            # to drive Finder for the DMG window layout, which isn't allowed on
+            # GitHub Actions macOS runners. Once signing is enabled (when the
+            # SIGN_MACOS variable is true) we can switch to "app,dmg".
+            args: --target universal-apple-darwin --bundles app
           - platform: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             rust-targets: ""
@@ -89,7 +93,9 @@ jobs:
           releaseName: "Fiber Painter ${{ github.ref_name }}"
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          # Signed builds get the DMG too — signed apps avoid the Gatekeeper
+          # warning and the DMG step is usually reliable when the app is signed.
+          args: --target universal-apple-darwin --bundles app,dmg
 
       - name: Build & release (signed, Windows)
         if: matrix.platform == 'windows-latest' && vars.SIGN_WINDOWS == 'true'
